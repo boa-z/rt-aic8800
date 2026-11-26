@@ -1,0 +1,7 @@
+config RT_USING_RT_AIC8800
+    bool "rt-aic8800 experimental SDIO diagnostics"
+    depends on RT_USING_SDIO
+    default n
+    help
+      Build the portable command codec and RT-Thread SDIO diagnostics.
+      The BSP selects the SDIO host and provides any shell command.
