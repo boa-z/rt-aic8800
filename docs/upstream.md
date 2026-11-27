@@ -55,6 +55,29 @@ firmware digest before selecting an RX layout. The host-testable
 `rt_aic8800_sdio_decode_control` requires the caller to choose one layout.
 `rt_aic8800_decode_version` accepts the extracted K230 28-byte payload.
 
+The D80 open-network join diagnostic uses the K230 `SCANU_RESULT_IND` frame
+offsets and explicit BSSID/channel fields in `SM_CONNECT_REQ`. The scan header
+was cross-checked against YuzukiHD `scanu_result_ind`, and the 320-byte
+connection request layout against TGOSKits `lmac.rs`. See the pinned revisions
+in the table above.
+
+The D80 open SoftAP diagnostic uses K230's beacon upload, `APM_START_REQ`,
+and `APM_STOP_REQ` sequence. The request and confirmation fields were
+cross-checked against the YuzukiHD `apm_*` definitions at the pinned revision.
+YuzukiHD `apm_set_bcn_ie_cfm` defines the beacon confirmation as two bytes:
+status and VIF index.
+The bundled D80 U02 image with SHA-256
+`924a88996449678e854e819a89689edb3447f0719402b3dbd5e8455d32e204be`
+stores the per-VIF beacon and length in its `0x1c08` handler, then
+unconditionally writes `1` to the first confirmation byte. Validate the
+echoed VIF and use `APM_START_CFM` to determine AP start success.
+
+AP receive diagnostics follow K230's four-byte control and 60-byte data
+record headers and VIF/station metadata offsets. The aggregate alignment
+and data header size were cross-checked with TGOSKits `rx.rs`.
+Open System authentication replies use the K230 management TX descriptor,
+SDIO v3 record length and CRC, and management TX confirmation ACK bit.
+
 For upstream sync, diff each of the cited files against its pinned commit,
 review provenance for newly introduced code and data, and rerun wire vectors
 before changing the recorded SHA.

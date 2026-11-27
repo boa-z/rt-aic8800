@@ -30,6 +30,30 @@ IOEx and IORx. Compare with a separate vendor-backend boot from the same
 board. CCCR is the SDIO standard revision register. Obtain silicon revision,
 firmware identity and BT patch selection from the vendor boot path.
 
+### D80 open SoftAP diagnostic
+
+On a fresh power cycle, run:
+
+```text
+aic8800 boot rf
+aic8800 ap start AIC8800_TEST 6
+aic8800 ap monitor 20
+```
+
+The D213 board has been observed broadcasting `AIC8800_TEST` in a phone scan.
+During `ap monitor`, select that SSID on the phone. Record the phone's status
+and the `AP RX` and `AP AUTH TX` counters. The monitor responds to valid
+Open System authentication requests addressed to the AP. Check for a TX
+confirmation, an over-the-air ACK and a subsequent association request.
+Authentication and association request counters
+count incoming management frames forwarded by firmware. Data counts frames
+delivered by firmware for the AP VIF. Then run `aic8800 ap stop`, check for
+`AP stage=AP stopped`, and confirm
+that the SSID disappears after the client refreshes its scan. This diagnostic
+covers beaconing and firmware VIF teardown. Client association, DHCP and
+packet transfer have separate acceptance tests. Open STA association is
+currently assumed for development sequencing and remains pending on hardware.
+
 ## WLAN and coexistence acceptance
 
 Run once firmware and WLAN support are available. Record image SHA, module

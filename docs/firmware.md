@@ -22,6 +22,14 @@ Its H array comment ends in `_h_u01` although the array name ends in `_h_u02`.
 Record the chip revision and chosen array from a vendor-backend boot before
 selecting either. CanMV's SDIO files are from a later vendor SDK snapshot.
 
+The D213 FMAC experiment supplies its 330500-byte normal image from the
+SDK board adapter. The loader uses the extended D80 patch metadata and
+configures 2.4 GHz operation. It follows K230 for the ROM write and start
+transactions and TGOSKits for the FMAC-only sequence and runtime stack
+start. The K230 and TGOSKits commit IDs are in [the source record](upstream.md).
+The diagnostic RF boot applies the D213 power profile and calibration.
+The Bluetooth patch flow remains separate work.
+
 For boot enablement, pin transport, silicon revision, FMAC and patch
 digests, expected IPC layout, calibration source and BT HCI version. The
 D213 vendor backend initializes the combo module via SDIO and provides

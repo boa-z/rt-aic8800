@@ -118,11 +118,35 @@ static void test_control_record(void)
                                          &control) == RT_AIC8800_INVALID);
 }
 
+static void test_management_record(void)
+{
+    const uint8_t frame[30] = {
+        0xb0, 0, 0, 0, 2, 1, 2, 3, 4, 5, 2, 6, 7, 8, 9, 10,
+        2, 6, 7, 8, 9, 10, 0, 0, 0, 0, 2, 0, 0, 0
+    };
+    const uint8_t header[] = {
+        58, 0, 1, 0x61, 30, 0, 0, 0, 0x55, 0x41, 0, 0x80,
+        2, 1, 2, 3, 4, 5, 2, 6, 7, 8, 9, 10, 0, 0,
+        3, 0xff, 2, 0xff, 8, 0
+    };
+    uint8_t record[64];
+    size_t size = 0;
+
+    CHECK(rt_aic8800_sdio_v3_management(record, 63, 2, 0x4155, frame, sizeof(frame),
+                                        &size) == RT_AIC8800_TRUNCATED);
+    CHECK(rt_aic8800_sdio_v3_management(record, sizeof(record), 2, 0x4155, frame,
+                                        sizeof(frame), &size) == RT_AIC8800_OK);
+    CHECK(size == sizeof(record) && memcmp(record, header, sizeof(header)) == 0);
+    CHECK(memcmp(record + sizeof(header), frame, sizeof(frame)) == 0);
+    CHECK(record[62] == 0 && record[63] == 0);
+}
+
 int main(void)
 {
     test_command();
     test_version();
     test_transfer_padding();
     test_control_record();
+    test_management_record();
     return EXIT_SUCCESS;
 }

@@ -10,6 +10,7 @@
 #define RT_AIC8800_MM_VERSION_CFM UINT16_C(5)
 #define RT_AIC8800_MM_VERSION_SIZE 28U
 #define RT_AIC8800_SDIO_BLOCK_SIZE 512U
+#define RT_AIC8800_DBG_MEM_BLOCK_WRITE_REQ UINT16_C(0x040b)
 
 enum rt_aic8800_result
 {
@@ -48,10 +49,18 @@ enum rt_aic8800_result rt_aic8800_sdio_v3_command(
     uint8_t *record, size_t capacity, uint16_t message_id,
     const void *parameters, size_t parameter_count, size_t *record_size);
 
+enum rt_aic8800_result rt_aic8800_sdio_v3_management(
+    uint8_t *record, size_t capacity, uint8_t vif_index, uint32_t cookie,
+    const uint8_t *frame, size_t frame_size, size_t *record_size);
+
 /* Adds the aggregate terminator and zero padding when a transfer is not
  * already block-aligned. Use after assembling 4-byte-aligned records. */
 enum rt_aic8800_result rt_aic8800_sdio_pad_transfer(
     uint8_t *buffer, size_t capacity, size_t used, size_t *transfer_size);
+
+enum rt_aic8800_result rt_aic8800_d80_block_write(
+    uint8_t *record, size_t capacity, uint32_t address, const void *data,
+    size_t size, size_t *record_size);
 
 /* Parses one firmware-to-host control record using the selected reference
  * layout. The view borrows the input buffer, and the caller matches the ID
